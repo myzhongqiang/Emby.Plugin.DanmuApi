@@ -1,6 +1,8 @@
 # Emby.Plugin.DanmuApi
 这是个给 Emby Server 用的弹幕插件，数据源是自托管的 danmu_api，Emby 弹幕插件，基于自托管 danmu_api：播放在线取弹幕、搜索显示各平台条数、自动下载只选最热门的源。
 
+弹幕部署推荐：https://github.com/huangxd-/danmu_api
+
 它把弹幕做成一条 ASS 字幕轨，播放时能在线获取，也能入库时自动下载，字幕菜单里显示成 chs[Tencent_DanmuApi] (ASS)，一眼能看出弹幕来自哪个平台。
 
 搜索字幕时会把每个平台的弹幕条数写在名字后面并按热度排序，自动下载则会比较所有来源、
