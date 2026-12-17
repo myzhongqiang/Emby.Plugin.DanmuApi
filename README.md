@@ -2,7 +2,7 @@
 
 Emby 弹幕插件，数据源是自托管的 [danmu_api](https://github.com/huangxd-/danmu_api)。它把弹幕做成一条 ASS 字幕轨：播放时在线获取、入库时自动下载，字幕菜单里显示成 `chs[Tencent_DanmuApi] (ASS)`，一眼能看出弹幕来自哪个平台。
 
-当前版本 **v0.1.28**，在 Emby Server 4.10（amilys 镜像）实测；早期版本在 4.8.1 验证过。
+当前版本 **v0.1.28**，在 Emby Server 4.10实测；早期版本在 4.8.1 验证过。
 
 ## 功能
 
