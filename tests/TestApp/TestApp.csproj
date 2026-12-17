@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AssemblyName>DanmuTestApp</AssemblyName>
+    <RootNamespace>DanmuTestApp</RootNamespace>
+  </PropertyGroup>
+
+  <!-- Compile the plugin's Emby-independent core directly. -->
+  <ItemGroup>
+    <Compile Include="..\..\Emby.Plugin.DanmuApi\Danmu\DanmuModels.cs" Link="Danmu\DanmuModels.cs" />
+    <Compile Include="..\..\Emby.Plugin.DanmuApi\Danmu\DanmuApiClient.cs" Link="Danmu\DanmuApiClient.cs" />
+    <Compile Include="..\..\Emby.Plugin.DanmuApi\Danmu\AssConverter.cs" Link="Danmu\AssConverter.cs" />
+    <Compile Include="..\..\Emby.Plugin.DanmuApi\Danmu\Matcher.cs" Link="Danmu\Matcher.cs" />
+    <Compile Include="..\..\Emby.Plugin.DanmuApi\Danmu\DanmuService.cs" Link="Danmu\DanmuService.cs" />
+    <Compile Include="..\..\Emby.Plugin.DanmuApi\Danmu\DeviceClassifier.cs" Link="Danmu\DeviceClassifier.cs" />
+    <Compile Include="..\..\Emby.Plugin.DanmuApi\Danmu\PacingGate.cs" Link="Danmu\PacingGate.cs" />
+    <Compile Include="..\..\Emby.Plugin.DanmuApi\Danmu\AutoSelectRetry.cs" Link="Danmu\AutoSelectRetry.cs" />
+    <Compile Include="..\..\Emby.Plugin.DanmuApi\Danmu\LabelStamp.cs" Link="Danmu\LabelStamp.cs" />
+    <Compile Include="..\..\Emby.Plugin.DanmuApi\Danmu\NotFoundStore.cs" Link="Danmu\NotFoundStore.cs" />
+    <Compile Include="..\..\Emby.Plugin.DanmuApi\Danmu\RememberedSelection.cs" Link="Danmu\RememberedSelection.cs" />
+  </ItemGroup>
+
+</Project>

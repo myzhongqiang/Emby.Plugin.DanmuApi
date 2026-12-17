@@ -1,0 +1,167 @@
+<div id="DanmuApiConfigPage" data-role="page" class="page type-interior pluginConfigurationPage"
+     data-require="emby-input,emby-button,emby-select,emby-checkbox" data-controller="__plugin/danmuapiJs">
+    <div data-role="content">
+        <div class="content-primary">
+            <div class="verticalSection">
+                <div class="sectionTitleContainer flex align-items-center">
+                    <h2 class="sectionTitle">Danmu API 弹幕配置</h2>
+                </div>
+            </div>
+
+            <form id="DanmuApiConfigForm">
+                <div class="inputContainer">
+                    <label class="inputLabel inputLabelUnfocused" for="ApiBaseUrl">danmu_api 基础地址（包含 Token）</label>
+                    <input id="ApiBaseUrl" name="ApiBaseUrl" type="text" is="emby-input" />
+                    <div class="fieldDescription">例如：http://群晖IP:9321/你的Token 或 https://danmu.你的域名/你的Token。与 Kodi 插件里填的是同一个地址。</div>
+                </div>
+
+                <div class="checkboxContainer checkboxContainer-withDescription">
+                    <label class="emby-checkbox-label">
+                        <input id="PrefetchOnPlayback" name="PrefetchOnPlayback" type="checkbox" is="emby-checkbox" />
+                        <span>播放开始时在线获取弹幕（优先）</span>
+                    </label>
+                    <div class="fieldDescription">视频一开始播放就立刻用剧名/季/集向 danmu_api 在线查询（快速通道，不走慢速的全源匹配），把弹幕下载到视频同目录，目标是播放前几秒内就绪。另外，播放时在客户端字幕菜单里搜索/选择「Danmu API」字幕也是在线直取、内存生成，不落文件。</div>
+                </div>
+
+                <div class="checkboxContainer checkboxContainer-withDescription">
+                    <label class="emby-checkbox-label">
+                        <input id="AutoDownload" name="AutoDownload" type="checkbox" is="emby-checkbox" />
+                        <span>入库时自动下载弹幕（兜底）</span>
+                    </label>
+                    <div class="fieldDescription">新电影/剧集入库（或更新）时，按 Emby 里的名称/元数据自动匹配并把弹幕文件下载到视频同目录：视频名.danmu.ass（字幕轨用）和视频名.danmu.xml（原始弹幕）。也可以在「计划任务」里手动跑「扫描媒体库生成弹幕」补全存量。</div>
+                </div>
+
+                <div class="checkboxContainer checkboxContainer-withDescription">
+                    <label class="emby-checkbox-label">
+                        <input id="SaveXml" name="SaveXml" type="checkbox" is="emby-checkbox" />
+                        <span>同时保存原始 XML 弹幕文件</span>
+                    </label>
+                    <div class="fieldDescription">关闭后自动下载只生成 .danmu.ass。</div>
+                </div>
+
+                <fieldset class="verticalSection verticalSection-extrabottompadding">
+                    <legend><h3>请求节奏（防上游风控）</h3></legend>
+
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="RequestIntervalSeconds">自动下载/扫描每部间隔（秒）</label>
+                        <input id="RequestIntervalSeconds" name="RequestIntervalSeconds" type="number" is="emby-input" min="0" max="3600" />
+                        <div class="fieldDescription">入库自动下载、计划任务扫描、排队的播放预取，每部片子之间暂停这么久再拉下一部，避免大库连续请求触发上游平台风控。默认 10 秒，0 = 不暂停。手动搜索/下载字幕不受影响。</div>
+                    </div>
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="RateLimitBackoffSeconds">触发限流/风控后暂停（秒）</label>
+                        <input id="RateLimitBackoffSeconds" name="RateLimitBackoffSeconds" type="number" is="emby-input" min="0" max="86400" />
+                        <div class="fieldDescription">自动下载时 danmu_api 返回 429/403（限流或风控）后，暂停这么久再继续。默认 120 秒。</div>
+                    </div>
+                </fieldset>
+
+                <fieldset class="verticalSection verticalSection-extrabottompadding">
+                    <legend><h3>扫描控制（大库补弹幕）</h3></legend>
+
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="ScanLimitPerRun">单次扫描最多下载（部）</label>
+                        <input id="ScanLimitPerRun" name="ScanLimitPerRun" type="number" is="emby-input" min="0" max="100000" />
+                        <div class="fieldDescription">「扫描媒体库生成弹幕」计划任务每次最多从 danmu_api 下载这么多部，剩下的下次再跑（可把任务设为每晚定时，慢慢补全大库）。默认 200，0 = 不限制。本地补电视轨/旧名迁移不占这个数，总是全部做完。</div>
+                    </div>
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="NotFoundRetryDays">找不到弹幕跳过天数</label>
+                        <input id="NotFoundRetryDays" name="NotFoundRetryDays" type="number" is="emby-input" min="0" max="3650" />
+                        <div class="fieldDescription">自动下载确认上游没有弹幕的片子会被记下来，这么多天内扫描/入库自动下载直接跳过，不再反复调接口。默认 30 天，0 = 关闭记录。手动搜索字幕和播放时获取不受影响，找到后记录自动清除；网络错误/限流不会被记录。</div>
+                    </div>
+                </fieldset>
+
+                <fieldset class="verticalSection verticalSection-extrabottompadding">
+                    <legend><h3>标签维护</h3></legend>
+
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="LabelAuditHour">夜间标签审计时间（小时，0-23）</label>
+                        <input id="LabelAuditHour" name="LabelAuditHour" type="number" is="emby-input" min="-1" max="23" />
+                        <div class="fieldDescription">每天凌晨这个整点检查一遍全部弹幕轨标签，被扫库刷新冲掉的自动修复。默认 3 = 每天 03:00（服务器本地时间）；填 -1 或留空关闭夜间审计。插件启动后仍会检查一次，升级前已被冲掉的标签会自动自愈。保存后约 1 分钟内生效，无需重启。</div>
+                    </div>
+                    <div class="checkboxContainer checkboxContainer-withDescription">
+                        <label class="emby-checkbox-label">
+                            <input id="ClearDanmuRememberedSelection" name="ClearDanmuRememberedSelection" type="checkbox" is="emby-checkbox" />
+                            <span>审计时清除指向弹幕轨的「记住字幕选择」</span>
+                        </label>
+                        <div class="fieldDescription">Emby 记住的字幕选择按账号+每集存、不分设备，会覆盖默认选择：平板上选了小字号轨，电视下次也被拉回小字号。开启后，启动/夜间审计会把指向弹幕轨（iPad/TV）的记住选择清掉，让电视靠轨道顺序选 TV 轨、平板靠自动切换选小字号；指向其他字幕或关字幕的记住选择保留不动。同一天交替设备看同一集仍可能再次记住，等下一次审计清除。</div>
+                    </div>
+                </fieldset>
+
+                <fieldset class="verticalSection verticalSection-extrabottompadding">
+                    <legend><h3>显示（与 Kodi 插件同名设置，含义一致）</h3></legend>
+
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="FontSize">iPad/平板弹幕字号（1080p 基准，默认 60）</label>
+                        <input id="FontSize" name="FontSize" type="number" is="emby-input" min="20" max="120" />
+                    </div>
+                    <div class="checkboxContainer checkboxContainer-withDescription">
+                        <label class="emby-checkbox-label">
+                            <input id="DualDanmuTracks" name="DualDanmuTracks" type="checkbox" is="emby-checkbox" />
+                            <span>双轨弹幕（另生成大字号电视轨）</span>
+                        </label>
+                        <div class="fieldDescription">每部片子生成两份弹幕：小字号轨 iPad[平台_DanmuApi] 给手机/平板，大字号轨 TV[平台_DanmuApi] 给电视。存量片子跑一次「扫描媒体库生成弹幕」计划任务即可用本地 XML 补齐电视轨，不用重新下载。</div>
+                    </div>
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="FontSizeTV">TV/电视弹幕字号（1080p 基准，默认 80）</label>
+                        <input id="FontSizeTV" name="FontSizeTV" type="number" is="emby-input" min="20" max="160" />
+                    </div>
+                    <div class="checkboxContainer checkboxContainer-withDescription">
+                        <label class="emby-checkbox-label">
+                            <input id="AutoSelectByDevice" name="AutoSelectByDevice" type="checkbox" is="emby-checkbox" />
+                            <span>按设备自动选择弹幕轨</span>
+                        </label>
+                        <div class="fieldDescription">播放开始时识别客户端：电视客户端（Emby 安卓电视版等）自动切到大字号轨，手机/平板/网页切到小字号轨。只在播放开始时切一次，之后手动切换不受影响。Infuse/Reflix 不支持远程控制命令，需在客户端里手动选轨。</div>
+                    </div>
+                    <div class="checkboxContainer checkboxContainer-withDescription">
+                        <label class="emby-checkbox-label">
+                            <input id="TvTrackAsDefault" name="TvTrackAsDefault" type="checkbox" is="emby-checkbox" />
+                            <span>TV 弹幕轨排在字幕列表第一位（推荐）</span>
+                        </label>
+                        <div class="fieldDescription">把 TV 大字号轨换到字幕流的第一位：安卓电视客户端播放时不连远程控制器、自动切换命令经常送不到，排第一后电视一开始就选 TV 轨（记住的字幕索引也会落到 TV 轨）；平板/手机端命令通道可靠，会自动切回小字号轨。字幕名称不变，仍是 TV[平台_DanmuApi] (ASS) / iPad[平台_DanmuApi] (ASS)。Infuse/Reflix 仍手动选轨（会记住选择）。</div>
+                    </div>
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="ScrollSeconds">滚动时长（秒，越小滚得越快）</label>
+                        <input id="ScrollSeconds" name="ScrollSeconds" type="number" is="emby-input" min="4" max="30" />
+                    </div>
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="MaxRows">最大行数（0 = 按屏幕自动）</label>
+                        <input id="MaxRows" name="MaxRows" type="number" is="emby-input" min="0" max="40" />
+                    </div>
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="AreaPercent">弹幕占用屏幕高度 %</label>
+                        <input id="AreaPercent" name="AreaPercent" type="number" is="emby-input" min="10" max="100" />
+                    </div>
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="OpacityPercent">不透明度 %（100 = 完全不透明）</label>
+                        <input id="OpacityPercent" name="OpacityPercent" type="number" is="emby-input" min="10" max="100" />
+                        <div class="fieldDescription">填充、描边、阴影四色一起生效，50% 就是整个字一起半透明。</div>
+                    </div>
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="OffsetSeconds">时间偏移（秒，正数 = 弹幕延后）</label>
+                        <input id="OffsetSeconds" name="OffsetSeconds" type="number" is="emby-input" min="-60" max="60" />
+                    </div>
+                </fieldset>
+
+                <div>
+                    <button is="emby-button" type="submit" class="raised button-submit block emby-button">
+                        <span>保存</span>
+                    </button>
+                </div>
+            </form>
+
+            <div class="verticalSection" style="margin-top:3em;">
+                <div class="sectionTitleContainer flex align-items-center">
+                    <h3 class="sectionTitle">维护：删除全部弹幕</h3>
+                </div>
+                <div class="inputContainer">
+                    <label class="inputLabel inputLabelUnfocused" for="DanmuLibraryRoot">媒体库根路径（Emby 容器内路径）</label>
+                    <input id="DanmuLibraryRoot" name="DanmuLibraryRoot" type="text" is="emby-input" form="DanmuApiConfigForm" />
+                    <div class="fieldDescription">填 Emby 进程里看到的路径，不是群晖宿主机路径。例如宿主机 /docker/emby/mebia 在 Emby 容器内是 /mebia。这个框随上面的「保存」一起保存；点删除时用的是框里当前填的值。</div>
+                </div>
+                <button id="DeleteAllDanmu" is="emby-button" type="button" class="raised block emby-button" style="background:#a4262c;color:#fff;">
+                    <span>删除全部弹幕文件</span>
+                </button>
+                <div class="fieldDescription">递归删除该路径下所有文件名包含 danmu 或 danmuapi（不区分大小写）的文件，包括 .ass 和 .xml，不可恢复。删完后 Emby 扫描媒体库时会自动清掉对应的字幕记录。</div>
+            </div>
+        </div>
+    </div>
+</div>
